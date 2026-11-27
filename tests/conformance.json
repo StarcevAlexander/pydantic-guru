@@ -1,0 +1,888 @@
+[
+ {
+  "name": "ok_full",
+  "model": "User",
+  "input": {
+   "name": "Ann",
+   "age": 30,
+   "active": true,
+   "role": "admin",
+   "nick": "ann"
+  },
+  "result": {
+   "ok": true,
+   "dump": {
+    "name": "Ann",
+    "age": 30,
+    "active": true,
+    "role": "admin",
+    "email": null,
+    "tags": [],
+    "nickname": "ann"
+   }
+  }
+ },
+ {
+  "name": "coerce_int_str_lax",
+  "model": "User",
+  "input": {
+   "name": "Bob",
+   "age": "42",
+   "active": "yes",
+   "role": "user"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Bob",
+      "age": "42",
+      "active": "yes",
+      "role": "user"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "coerce_int_str_strict",
+  "model": "StrictUser",
+  "input": {
+   "name": "Cy",
+   "age": "42",
+   "active": true,
+   "role": "user"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_type",
+     "loc": [
+      "age"
+     ],
+     "msg": "Input should be a valid integer",
+     "input": "42"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Cy",
+      "age": "42",
+      "active": true,
+      "role": "user"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "missing_required",
+  "model": "User",
+  "input": {
+   "name": "Di",
+   "age": 1,
+   "active": false,
+   "role": "admin"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Di",
+      "age": 1,
+      "active": false,
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "int_type_fail",
+  "model": "User",
+  "input": {
+   "name": "Ed",
+   "age": 1.5,
+   "active": true,
+   "role": "admin"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_from_float",
+     "loc": [
+      "age"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part",
+     "input": 1.5
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Ed",
+      "age": 1.5,
+      "active": true,
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "int_parsing_fail",
+  "model": "User",
+  "input": {
+   "name": "Fi",
+   "age": "abc",
+   "active": true,
+   "role": "admin"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "age"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "abc"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Fi",
+      "age": "abc",
+      "active": true,
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "bool_fail",
+  "model": "User",
+  "input": {
+   "name": "Gi",
+   "age": 2,
+   "active": "maybe",
+   "role": "admin"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "bool_parsing",
+     "loc": [
+      "active"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "input": "maybe"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Gi",
+      "age": 2,
+      "active": "maybe",
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "literal_fail",
+  "model": "User",
+  "input": {
+   "name": "Hal",
+   "age": 2,
+   "active": true,
+   "role": "root"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "literal_error",
+     "loc": [
+      "role"
+     ],
+     "msg": "Input should be 'admin' or 'user'",
+     "input": "root"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Hal",
+      "age": 2,
+      "active": true,
+      "role": "root"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "extra_forbidden",
+  "model": "ForbidUser",
+  "input": {
+   "name": "Ia",
+   "age": 2,
+   "active": true,
+   "role": "user",
+   "spooky": 1
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Ia",
+      "age": 2,
+      "active": true,
+      "role": "user",
+      "spooky": 1
+     }
+    },
+    {
+     "type": "extra_forbidden",
+     "loc": [
+      "spooky"
+     ],
+     "msg": "Extra inputs are not permitted",
+     "input": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "extra_allow",
+  "model": "AllowUser",
+  "input": {
+   "name": "Jo",
+   "age": 2,
+   "active": true,
+   "role": "user",
+   "spooky": 1
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Jo",
+      "age": 2,
+      "active": true,
+      "role": "user",
+      "spooky": 1
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "extra_ignore",
+  "model": "User",
+  "input": {
+   "name": "Ko",
+   "age": 2,
+   "active": true,
+   "role": "user",
+   "spooky": 1
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Ko",
+      "age": 2,
+      "active": true,
+      "role": "user",
+      "spooky": 1
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "alias_input",
+  "model": "User",
+  "input": {
+   "name": "Lu",
+   "age": 2,
+   "active": true,
+   "role": "user",
+   "nick": "lux"
+  },
+  "result": {
+   "ok": true,
+   "dump": {
+    "name": "Lu",
+    "age": 2,
+    "active": true,
+    "role": "user",
+    "email": null,
+    "tags": [],
+    "nickname": "lux"
+   }
+  }
+ },
+ {
+  "name": "alias_missing",
+  "model": "User",
+  "input": {
+   "name": "Mu",
+   "age": 2,
+   "active": true,
+   "role": "user",
+   "nickname": "mux"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Mu",
+      "age": 2,
+      "active": true,
+      "role": "user",
+      "nickname": "mux"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "ge_fail",
+  "model": "Bounded",
+  "input": {
+   "n": -1,
+   "m": 6,
+   "s": "abc"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "greater_than_equal",
+     "loc": [
+      "n"
+     ],
+     "msg": "Input should be greater than or equal to 0",
+     "input": -1
+    }
+   ]
+  }
+ },
+ {
+  "name": "le_fail",
+  "model": "Bounded",
+  "input": {
+   "n": 101,
+   "m": 6,
+   "s": "abc"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "less_than_equal",
+     "loc": [
+      "n"
+     ],
+     "msg": "Input should be less than or equal to 100",
+     "input": 101
+    }
+   ]
+  }
+ },
+ {
+  "name": "gt_fail",
+  "model": "Bounded",
+  "input": {
+   "n": 5,
+   "m": 5,
+   "s": "abc"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "greater_than",
+     "loc": [
+      "m"
+     ],
+     "msg": "Input should be greater than 5",
+     "input": 5
+    }
+   ]
+  }
+ },
+ {
+  "name": "lt_fail",
+  "model": "Bounded",
+  "input": {
+   "n": 5,
+   "m": 10,
+   "s": "abc"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "less_than",
+     "loc": [
+      "m"
+     ],
+     "msg": "Input should be less than 10",
+     "input": 10
+    }
+   ]
+  }
+ },
+ {
+  "name": "min_length_fail",
+  "model": "Bounded",
+  "input": {
+   "n": 5,
+   "m": 6,
+   "s": "a"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "string_too_short",
+     "loc": [
+      "s"
+     ],
+     "msg": "String should have at least 2 characters",
+     "input": "a"
+    }
+   ]
+  }
+ },
+ {
+  "name": "max_length_fail",
+  "model": "Bounded",
+  "input": {
+   "n": 5,
+   "m": 6,
+   "s": "abcdef"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "string_too_long",
+     "loc": [
+      "s"
+     ],
+     "msg": "String should have at most 5 characters",
+     "input": "abcdef"
+    }
+   ]
+  }
+ },
+ {
+  "name": "pattern_fail",
+  "model": "Bounded",
+  "input": {
+   "n": 5,
+   "m": 6,
+   "s": "abc",
+   "pat": "nope"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "string_pattern_mismatch",
+     "loc": [
+      "pat"
+     ],
+     "msg": "String should match pattern '^\\d+$'",
+     "input": "nope"
+    }
+   ]
+  }
+ },
+ {
+  "name": "nested_ok",
+  "model": "Nested",
+  "input": {
+   "user": {
+    "name": "Ol",
+    "age": 3,
+    "active": true,
+    "role": "user"
+   }
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "user",
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Ol",
+      "age": 3,
+      "active": true,
+      "role": "user"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "nested_fail",
+  "model": "Nested",
+  "input": {
+   "user": {
+    "name": "Pi",
+    "age": "nope",
+    "active": true,
+    "role": "user"
+   }
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "user",
+      "age"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "nope"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "user",
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Pi",
+      "age": "nope",
+      "active": true,
+      "role": "user"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "nested_list",
+  "model": "Nested",
+  "input": {
+   "user": {
+    "name": "Qu",
+    "age": 4,
+    "active": true,
+    "role": "user"
+   },
+   "users": [
+    {
+     "name": "Ra",
+     "age": 5,
+     "active": false,
+     "role": "admin"
+    }
+   ]
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "user",
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Qu",
+      "age": 4,
+      "active": true,
+      "role": "user"
+     }
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "users",
+      "0",
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Ra",
+      "age": 5,
+      "active": false,
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "model_type_fail",
+  "model": "Nested",
+  "input": {
+   "user": "not-a-dict"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "model_type",
+     "loc": [
+      "user"
+     ],
+     "msg": "Input should be a valid dictionary or instance of User",
+     "input": "not-a-dict"
+    }
+   ]
+  }
+ },
+ {
+  "name": "str_coerce_number_lax",
+  "model": "User",
+  "input": {
+   "name": 7,
+   "age": 2,
+   "active": true,
+   "role": "user"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "string_type",
+     "loc": [
+      "name"
+     ],
+     "msg": "Input should be a valid string",
+     "input": 7
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": 7,
+      "age": 2,
+      "active": true,
+      "role": "user"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "float_to_int_lax",
+  "model": "User",
+  "input": {
+   "name": "Sa",
+   "age": 2.0,
+   "active": true,
+   "role": "user"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Sa",
+      "age": 2.0,
+      "active": true,
+      "role": "user"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "float_frac_to_int",
+  "model": "User",
+  "input": {
+   "name": "Ta",
+   "age": 2.5,
+   "active": true,
+   "role": "user"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "int_from_float",
+     "loc": [
+      "age"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part",
+     "input": 2.5
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Ta",
+      "age": 2.5,
+      "active": true,
+      "role": "user"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "list_type_fail",
+  "model": "User",
+  "input": {
+   "name": "Um",
+   "age": 2,
+   "active": true,
+   "role": "user",
+   "tags": "nope"
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "list_type",
+     "loc": [
+      "tags"
+     ],
+     "msg": "Input should be a valid list",
+     "input": "nope"
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "name": "Um",
+      "age": 2,
+      "active": true,
+      "role": "user",
+      "tags": "nope"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "str_type_fail_bool",
+  "model": "User",
+  "input": {
+   "active": true,
+   "role": "user",
+   "age": 1
+  },
+  "result": {
+   "ok": false,
+   "errors": [
+    {
+     "type": "missing",
+     "loc": [
+      "name"
+     ],
+     "msg": "Field required",
+     "input": {
+      "active": true,
+      "role": "user",
+      "age": 1
+     }
+    },
+    {
+     "type": "missing",
+     "loc": [
+      "nick"
+     ],
+     "msg": "Field required",
+     "input": {
+      "active": true,
+      "role": "user",
+      "age": 1
+     }
+    }
+   ]
+  }
+ }
+]

@@ -3,7 +3,6 @@ use serde_json::{Map, Value};
 /// A named model: fields, policies and validators.
 pub struct Model {
     /// The model name.
-    /// The validator name.
     pub name: String,
     /// Declared fields in order.
     pub fields: Vec<crate::field::Field>,
@@ -43,6 +42,7 @@ pub type ValidatorCheck = std::sync::Arc<dyn Fn(&[Value]) -> Result<(), String> 
 /// A named check over one or more fields.
 #[derive(Clone)]
 pub struct Validator {
+    /// The validator name.
     pub name: String,
     /// The field names it inspects.
     pub fields: Vec<String>,

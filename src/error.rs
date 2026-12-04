@@ -1,16 +1,24 @@
 use serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq)]
+/// One validation failure.
 pub struct ErrorItem {
+    /// The pydantic-style error kind.
     pub kind: String,
+    /// The location path inside the input.
     pub loc: Vec<LocSegment>,
+    /// The human-readable message.
     pub message: String,
+    /// The offending input value.
     pub input: Value,
 }
 
 #[derive(Debug, Clone, PartialEq)]
+/// One step of an error location.
 pub enum LocSegment {
+    /// An object key step.
     Key(String),
+    /// An array index step.
     Index(usize),
 }
 
@@ -24,24 +32,31 @@ impl std::fmt::Display for LocSegment {
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
+/// All failures of one validation run.
 pub struct ValidationError {
+    /// The model that failed.
     pub model: String,
+    /// The individual failures.
     pub items: Vec<ErrorItem>,
 }
 
 impl ValidationError {
+    /// Number of failures.
     pub fn len(&self) -> usize {
         self.items.len()
     }
 
+    /// Whether validation passed.
     pub fn is_empty(&self) -> bool {
         self.items.is_empty()
     }
 
+    /// The failures.
     pub fn errors(&self) -> &[ErrorItem] {
         &self.items
     }
 
+    /// The pydantic-style summary line.
     pub fn title(&self) -> String {
         let count = self.items.len();
         let noun = if count == 1 {
@@ -119,6 +134,7 @@ fn abbreviate(value: &Value) -> String {
     truncated
 }
 
+/// Builds one error item.
 pub fn error(
     kind: &str,
     message: impl Into<String>,
@@ -133,15 +149,26 @@ pub fn error(
     }
 }
 
+/// Missing required field message.
 pub const MSG_MISSING: &str = "Field required";
+/// Forbidden extra input message.
 pub const MSG_EXTRA_FORBIDDEN: &str = "Extra inputs are not permitted";
+/// Wrong integer type message.
 pub const MSG_INT_TYPE: &str = "Input should be a valid integer";
+/// Unparseable integer message.
 pub const MSG_INT_PARSING: &str =
     "Input should be a valid integer, unable to parse string as an integer";
+/// Wrong string type message.
 pub const MSG_STRING_TYPE: &str = "Input should be a valid string";
+/// Wrong float type message.
 pub const MSG_FLOAT_TYPE: &str = "Input should be a valid number";
+/// Unparseable float message.
 pub const MSG_FLOAT_PARSING: &str = "Unable to parse input as a valid number";
+/// Uninterpretable boolean message.
 pub const MSG_BOOL_TYPE: &str = "Input should be a valid boolean, unable to interpret input";
+/// Wrong list type message.
 pub const MSG_LIST_TYPE: &str = "Input should be a valid list";
+/// Wrong dictionary type message.
 pub const MSG_DICT_TYPE: &str = "Input should be a valid dictionary";
+/// Prefix of the model-type message.
 pub const MSG_MODEL_TYPE_PREFIX: &str = "Input should be a valid dictionary or instance of ";

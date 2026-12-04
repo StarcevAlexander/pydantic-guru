@@ -1,6 +1,6 @@
 [package]
 name = "pydantic-guru"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "pydantic-style data validation for Rust - models with fields, constraints, defaults, custom validators, lax/strict coercion modes, extra-field policies and error reports in pydantic v2 format"
 license = "MIT OR Apache-2.0"

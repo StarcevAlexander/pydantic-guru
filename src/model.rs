@@ -1,34 +1,54 @@
 use serde_json::{Map, Value};
 
+/// A named model: fields, policies and validators.
 pub struct Model {
+    /// The model name.
+    /// The validator name.
     pub name: String,
+    /// Declared fields in order.
     pub fields: Vec<crate::field::Field>,
+    /// The unknown-key policy.
     pub extra: Extra,
+    /// Whether type coercion is disabled.
     pub strict: bool,
+    /// Field validators.
     pub validators: Vec<Validator>,
+    /// Whole-model validators.
     pub model_validators: Vec<Validator>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Policy for unknown input keys.
 pub enum Extra {
+    /// Drop unknown keys silently.
     Ignore,
+    /// Reject unknown keys with an error.
     Forbid,
+    /// Keep unknown keys in the output.
     Allow,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Whether a validator runs before or after field validation.
 pub enum ValidatorMode {
+    /// Runs on raw input.
     Before,
+    /// Runs on validated values.
     After,
 }
 
+/// A validator body: field values in, error text on failure.
 pub type ValidatorCheck = std::sync::Arc<dyn Fn(&[Value]) -> Result<(), String> + Send + Sync>;
 
+/// A named check over one or more fields.
 #[derive(Clone)]
 pub struct Validator {
     pub name: String,
+    /// The field names it inspects.
     pub fields: Vec<String>,
+    /// Before or after field validation.
     pub mode: ValidatorMode,
+    /// The check itself.
     pub check: ValidatorCheck,
 }
 
@@ -42,10 +62,12 @@ impl std::fmt::Debug for Validator {
     }
 }
 
+/// Models by name for recursive validation and schema definitions.
 pub type Registry = BTreeMap<String, Model>;
 
 use std::collections::BTreeMap;
 
+/// Builds a JSON object from str/value pairs.
 pub fn json_object<'a, I: IntoIterator<Item = (&'a str, Value)>>(entries: I) -> Value {
     let mut map = Map::new();
     for (key, value) in entries {
@@ -55,6 +77,7 @@ pub fn json_object<'a, I: IntoIterator<Item = (&'a str, Value)>>(entries: I) -> 
 }
 
 impl Model {
+    /// An empty model with Allow-extra semantics.
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             name: name.into(),
@@ -66,21 +89,25 @@ impl Model {
         }
     }
 
+    /// Adds a field.
     pub fn field(mut self, field: crate::field::Field) -> Self {
         self.fields.push(field);
         self
     }
 
+    /// Sets the unknown-key policy.
     pub fn extra(mut self, extra: Extra) -> Self {
         self.extra = extra;
         self
     }
 
+    /// Enables strict (no coercion) mode.
     pub fn strict(mut self, strict: bool) -> Self {
         self.strict = strict;
         self
     }
 
+    /// Adds a field validator (after mode).
     pub fn validator<F>(mut self, name: impl Into<String>, fields: &[&str], check: F) -> Self
     where
         F: Fn(&[Value]) -> Result<(), String> + Send + Sync + 'static,
@@ -94,6 +121,7 @@ impl Model {
         self
     }
 
+    /// Adds a whole-model validator receiving all validated fields.
     pub fn model_validator<F>(mut self, name: impl Into<String>, check: F) -> Self
     where
         F: Fn(&Value) -> Result<(), String> + Send + Sync + 'static,
@@ -111,12 +139,14 @@ impl Model {
         self
     }
 
+    /// Validates input; returns the normalized object or errors.
     pub fn validate(&self, input: &Value) -> Result<Value, crate::error::ValidationError> {
         let mut registry = Registry::new();
         registry.insert(self.name.clone(), self.clone());
         self.validate_in(input, &registry)
     }
 
+    /// Validation with an explicit model registry.
     pub fn validate_with(
         &self,
         input: &Value,
@@ -134,6 +164,7 @@ impl Model {
         }
     }
 
+    /// Validation with registry and coercion switches.
     pub fn validate_in(
         &self,
         input: &Value,
@@ -315,12 +346,14 @@ impl Model {
         Some(value.clone())
     }
 
+    /// The JSON Schema of the model.
     pub fn json_schema(&self) -> Value {
         let mut registry = Registry::new();
         registry.insert(self.name.clone(), self.clone());
         self.json_schema_in(&registry)
     }
 
+    /// JSON Schema with shared definitions from the registry.
     pub fn json_schema_in(&self, registry: &Registry) -> Value {
         let mut definitions: Map<String, Value> = Map::new();
         let mut pending: Vec<String> = vec![self.name.clone()];

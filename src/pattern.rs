@@ -8,6 +8,7 @@ fn cache() -> &'static Mutex<HashMap<String, Arc<Regex>>> {
     CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
+/// Wildcard match: star spans any run, question mark one char.
 pub fn matches(text: &str, pattern: &str) -> bool {
     let cached = cache()
         .lock()

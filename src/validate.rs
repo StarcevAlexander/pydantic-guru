@@ -25,6 +25,7 @@ fn as_f64(value: &Value) -> Option<f64> {
     value.as_f64()
 }
 
+/// Validates a value against a field type.
 pub fn validate_value(
     input: &Value,
     ty: &FieldType,
@@ -349,6 +350,7 @@ fn validate_union(
     None
 }
 
+/// Applies constraints to a validated value.
 pub fn apply_constraints(
     value: &Value,
     constraints: &[Constraint],
